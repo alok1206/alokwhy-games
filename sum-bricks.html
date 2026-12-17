@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sum Bricks · AlokWHY Games</title>
+<link rel="icon" href="pad.svg">
+<meta name="description" content="Match two numbers, collect stars and challenge a friend. Play Sum Bricks free in English or Hindi.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg class="library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <defs>
+  <linearGradient id="honey" x2="0" y2="1"><stop stop-color="#ffffc5"/><stop offset=".35" stop-color="#ffed57"/><stop offset=".72" stop-color="#ffb316"/><stop offset="1" stop-color="#ff7f1c"/></linearGradient>
+  <symbol id="star" viewBox="0 0 32 32"><path d="M14.2 3.5Q16 0 17.8 3.5L21.4 10.5 29 11.7Q32.4 12.3 30 15L24.4 20.5 25.7 28Q26.1 31.7 23 30L16 26.4 9 30Q5.9 31.7 6.3 28L7.6 20.5 2 15Q-.4 12.3 3 11.7L10.6 10.5Z" fill="url(#honey)" stroke="#fff4ae" stroke-width="1.7" stroke-linejoin="round"/><path d="M16 5l-3.6 7-7.2 1 8.4.9Z" fill="#fffde8"/></symbol>
+  <symbol id="cup" viewBox="0 0 32 32"><path fill="none" stroke="#ffb32b" stroke-width="3" d="M10 7H2q0 10 10 10m10-10h8q0 10-10 10M16 19v8"/><path fill="url(#honey)" stroke="#fff2a9" stroke-width="1.4" d="M7 4h18c1 20-19 20-18 0M9 29q1-5 7-5t7 5Z"/><path fill="#b14d15" d="m16 6 1.6 3.3 3.6.5-2.6 2.4.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.4 3.6-.5Z"/></symbol>
+  <symbol id="speaker" viewBox="0 0 32 32"><path fill="currentColor" d="M2 11h6l8-7v24l-8-7H2Z"/><path d="M20 11q5 5 0 10m4-15q10 10 0 20" class="stroke"/></symbol>
+  <symbol id="silent" viewBox="0 0 32 32"><path fill="currentColor" d="M2 11h6l8-7v24l-8-7H2Z"/><path d="m21 12 8 8m0-8-8 8" class="stroke"/></symbol>
+  <symbol id="clock" viewBox="0 0 32 32"><circle cx="16" cy="18" r="11.2" class="stroke"/><path d="M13 2h6m-3 1v3m9 3 2-2M16 11v7l5 2" class="stroke"/></symbol>
+  <symbol id="back" viewBox="0 0 32 32"><path d="M28 16H5M15 6 5 16l10 10" class="stroke"/></symbol>
+  <symbol id="undo-arrow" viewBox="0 0 32 32"><path d="M5 11H20a8 8 0 0 1 0 16h-6M12 4l-7 7 7 7" class="stroke"/></symbol>
+  <symbol id="lock" viewBox="0 0 32 32"><path d="M9 14V9a7 7 0 0 1 14 0v5" class="stroke"/><rect x="5" y="13" width="22" height="16" rx="4" fill="currentColor"/><circle cx="16" cy="20" r="3" fill="#3c2868"/></symbol>
+  <symbol id="pause-icon" viewBox="0 0 32 32"><path d="M10 6v20M22 6v20" stroke="currentColor" stroke-width="7" stroke-linecap="round"/></symbol>
+  <symbol id="triangle" viewBox="0 0 32 32"><path d="M6 6q0-5 5-2l16 9q5 3 0 6l-16 9q-5 3-5-2Z" fill="currentColor"/></symbol>
+  <symbol id="restart-icon" viewBox="0 0 32 32"><path d="M5 13a11 11 0 1 1 2 10M4 5v9h9" class="stroke"/></symbol>
+ </defs>
+</svg>
+<div id="loading" role="status">Loading…</div>
+<main hidden>
+ <div id="sky"></div><div id="dust" aria-hidden="true"></div>
+ <section id="menu" hidden>
+   <div id="art"><img src="cover.jpg" alt=""></div>
+   <div id="hero">
+     <h1 aria-label="Sum Bricks"><span data-text="SUM">SUM</span><span data-text="BRICKS">BRICKS</span><i></i><i></i><i></i></h1>
+     <div id="operations" role="group">
+       <button data-track="add">+</button><button data-track="sub">−</button>
+       <button data-track="mul">×</button><button data-track="div">÷</button>
+       <button data-track="mix"><span>MIX</span></button>
+     </div>
+     <p id="tag" aria-live="polite"></p>
+     <div id="modes">
+       <button class="primary wide" id="play"><svg><use href="#triangle"/></svg><span></span></button>
+       <button class="purple wide" id="trail"><svg><use href="#star"/></svg><span></span></button>
+     </div>
+   </div>
+ </section>
+ <section id="map" hidden>
+   <div id="atlas">
+     <h2 id="mapTitle"></h2>
+     <div class="pager"><button class="orb" id="prev"><svg><use href="#back"/></svg></button>
+     <div><small id="chapter"></small><h3 id="place"></h3></div>
+     <button class="orb" id="fwd"><svg><use href="#back"/></svg></button></div>
+     <div id="levels"></div>
+   </div>
+ </section>
+ <header id="tools" hidden>
+   <button id="backHome" class="orb" hidden><svg><use href="#back"/></svg></button>
+   <div id="records"><svg><use href="#cup"/></svg><b id="record"></b><i></i><svg><use href="#star"/></svg><b id="total"></b></div>
+   <div class="spacer"></div>
+   <button class="orb" id="language"></button>
+   <button class="orb" id="audio"><svg><use href="#speaker"/></svg></button>
+   <button class="orb" id="help">?</button>
+ </header>
+ <section id="round" hidden>
+   <div id="side">
+     <div id="bar"><button class="orb" id="pause"><svg><use href="#pause-icon"/></svg></button>
+       <div id="label"></div>
+       <button class="orb" id="rules">?</button>
+     </div>
+     <div id="goal"><small id="prompt"></small>
+      <div id="equation"><span id="first">?</span><b id="operator">+</b><span id="second">?</span><b>=</b><strong id="target"></strong></div>
+     </div>
+     <div id="readout">
+       <div id="rushStats">
+         <div class="info"><div class="scoreBlock"><small id="scoreLabel"></small><strong id="score"></strong></div>
+           <div id="counter"><svg><use href="#clock"/></svg><b id="time"></b></div></div>
+         <div id="meter"><div></div></div>
+       </div>
+       <div id="trailStats" hidden>
+        <div id="collected"></div>
+        <button class="purple" id="undo"><svg><use href="#undo-arrow"/></svg><span></span></button>
+       </div>
+     </div>
+     <div id="chain" hidden>
+       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 1 2 14h8l-2 9 14-14h-9l3-8Z" fill="currentColor"/></svg>
+       <b id="chainText"></b><div id="fuse"><div></div></div><span id="mult"></span>
+     </div>
+     <div id="feedback" role="status"></div>
+   </div>
+   <div id="tray">
+     <div id="grid"></div>
+     <div id="constellation" aria-hidden="true"></div>
+     <div id="fx" aria-hidden="true"></div>
+   </div>
+ </section>
+</main>
+<div id="overlay" hidden>
+ <section id="panel" role="dialog" aria-modal="true" aria-labelledby="headline">
+    <div id="medal"></div>
+    <small id="eyebrow"></small><h2 id="headline"></h2>
+    <div id="summary"></div>
+    <div id="actions"></div>
+ </section>
+</div>
+<script src="web.js"></script>
+<script src="puzzle.js"></script>
+<script src="game.js"></script>
+</body></html>
