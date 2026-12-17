@@ -351,3 +351,18 @@ main[inert] .rush #grid,main[inert] .rush #constellation,main[inert] .rush #fx{v
  #hero{padding-top:1.9em}
  #tag{margin:.56em auto}
 }
+
+#rain{position:absolute;inset:0;pointer-events:none;overflow:hidden;animation:curtain 1.92s both}
+#rain span{position:absolute;top:-2em;width:.31em;height:.54em;background:#ff627a;border-radius:20%;animation:shower 1.42s ease-in both}
+#rain span:nth-child(3n){background:#71ffdf}
+#rain span:nth-child(2n){background:#ffcb29}
+#rain span:nth-child(4n+1){width:.99em;height:.99em;background:transparent}
+#rain span svg{height:100%;width:100%}
+@keyframes shower{to{transform:translate(var(--drift),115dvh) rotate(630deg)}}
+@keyframes curtain{0%,70%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:no-preference){
+ #overlay[data-kind="end"] #panel.missed #medal svg{animation:timeup .55s ease-out}
+ #panel.missed #headline{animation:shake .34s .12s ease-out}
+ #overlay[data-kind="clear"] #medal .stars{animation:win .54s ease-out both}
+ @keyframes timeup{0%,45%{rotate:-18deg}23%,63%{rotate:16deg}85%{rotate:-5deg}}
+}

@@ -175,7 +175,7 @@ function showRecords(){
 }
 function tickStop(){cancelAnimationFrame(anim);anim=0;}
 function closePanel() {
-  modal='';$('overlay').hidden=true;main.inert=false;
+  $('rain')?.remove();$('panel').classList.remove('missed');modal='';$('overlay').hidden=true;main.inert=false;
 }
 function enter(name){
   tickStop();closePanel();page=name;
@@ -366,6 +366,7 @@ function tap(i){
     for(const j of [a,b]){
       const el=brick(j);el.classList.remove('bad');void el.offsetWidth;el.classList.add('bad');
     }
+    accent($('equation'),[{translate:'0'},{translate:'-5px',color:'#ff8c99'},{translate:'5px'},{translate:'-3px'},{translate:'0'}],330);
     run.streak=0;run.combo=0;
     pluck(316,82,.28,.19,'triangle');
     const wrong=answer;
@@ -516,25 +517,42 @@ function passDevice(){
     t('Pass the device. Beat ','अब दूसरे खिलाड़ी की बारी। ')+challenger.score+t(' points to win.',' से ज़्यादा अंक बनाओ।'),
     [[t('Start turn','बारी शुरू करो'),()=>start('rush',1,challenger)],[t('Main menu','मुख्य मेन्यू'),home]]);
 }
+function fanfare(big){
+  play(big?[523,659,784,1047,988,1175,1319,1568]:[523,659,784,1047,1319],.44,.116);
+  play([262,392,523],.54,.083,'triangle');
+  if(reduced.matches)return;
+  const rain=document.createElement('div');rain.id='rain';rain.setAttribute('aria-hidden','true');
+  for(let i=0;i<(big?45:26);i++){
+    const bit=document.createElement('span');
+    bit.style.cssText='left:'+Math.random()*99+'%;animation-delay:'+Math.random()*.48+'s;--drift:'+(Math.random()-.5)*20+'vw';
+    if(i%4===0)bit.innerHTML=icon('star');
+    rain.append(bit);
+  }
+  rain.onanimationend=e=>{if(e.target===rain)rain.remove()};
+  $('overlay').append(rain);
+}
 function finishRush(){
   updateBest();
   const rival=run.rival;
   const win=rival?run.score>rival.score:run.score>=run.goal;
   const result=rival?(win?t('Player 2 wins!','खिलाड़ी 2 जीता!'):run.score===rival.score?t('Draw!','बराबरी!'):t('Player 1 wins!','खिलाड़ी 1 जीता!')):
     win?(run.startBest?t('New record!','नया रिकॉर्ड!'):t('Goal reached!','लक्ष्य पूरा!')):t('Time’s up!','समय पूरा!');
-  play(win?[523,659,784,1047,1319]:[784,659,523],.38,.12);
+  const victory=rival?run.score!==rival.score:win;
   const recap=rival?stat(t('Player 1','खिलाड़ी 1'),rival.score)+stat(t('Player 2','खिलाड़ी 2'),run.score):
     stat(t('Longest combo','सबसे लंबा कॉम्बो'),run.longest)+stat(t('Misses','गलत जोड़ियाँ'),run.misses);
   const gap=!rival&&!win?'<p>'+t((run.goal-run.score)+' points short of '+run.goal,run.goal+' के लिए '+(run.goal-run.score)+' अंक और चाहिए थे')+'</p>':'';
   const actions=[[rival?t('New round','नया राउंड'):t('Play again','फिर खेलो'),()=>start('rush')]];
   if(!rival)actions.push([t('Challenge a friend','दोस्त को चुनौती दो'),passDevice]);
   actions.push([t('Menu','मेन्यू'),home]);
-  panel('end',icon(win?'cup':'clock'),result,(rival?'P2 • ':t('Score ','स्कोर '))+run.score,
+  panel('end',icon(victory?'cup':'clock'),result,(rival?'P2 • ':t('Score ','स्कोर '))+run.score,
     recap+stat(t('Pairs • Stars','जोड़ियाँ • तारे'),run.pairs+' • '+run.stars)+stat(t('Best score','बेस्ट स्कोर'),profile.best)+gap+storageNote(),actions);
+  if(victory)fanfare(true);
+  else if(rival)play([523,659,523],.28,.095);
+  else{play([523,392,330],.34,.112);$('panel').classList.add('missed')}
 }
 function finishTrail(){
   const lastLevel=run.level===24;
-  play([523,659,784,1047],.39,.13);
+  fanfare(lastLevel||run.stars===3);
   const next=lastLevel?()=>map(3):()=>start('trail',run.level+1);
   panel('clear',badges(run.stars),t('Level ','लेवल ')+run.level+'  ·  '+run.stars+'/3',
     lastLevel?t('Trail complete!','सफ़र पूरा!'):run.stars===3?t('Perfect!','शानदार!'):t('Level clear!','लेवल पूरा!'),

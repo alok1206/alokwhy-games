@@ -23,44 +23,62 @@ const clues=[
 const desk=$('desk'),meter=$('meter');
 let misses=0,stage=0,mode='ready',layout=[],changed=[],found=[],clock=0,prev=0,frame=0,errors=0,unlimited=false,wrong=-1,mask=false;
 const shuffle=list=>{const a=list.slice();for(let i=a.length-1;i;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let revealDelay=0;
 function begin(){
- cancelAnimationFrame(frame);mode='look';misses=0;changed=[];found=[];wrong=-1;mask=false;
+ clearParty();cancelAnimationFrame(frame);mode='look';misses=0;changed=[];found=[];wrong=-1;mask=false;
  layout=shuffle(items.map((_,i)=>i)).slice(0,stage<2?8:12);
  clock=5000;prev=performance.now();translate();
- if(!unlimited)frame=requestAnimationFrame(tick)
+ if(!unlimited){warn(5);frame=requestAnimationFrame(tick)}
+ else notes([392],[587,.08])
 }
 function tick(now){
- if(!document.hidden)clock-=Math.max(0,now-prev);prev=now;
- if(clock<=0){swap();return}
- meter.style.transform='scaleX('+clock/5000+')';$('counter').textContent=t('Time · ','समय · ')+Math.ceil(clock/1000)+'s';frame=requestAnimationFrame(tick)
+ if(paused)return;
+ const elapsed=Math.max(0,now-prev);prev=Math.max(now,prev);
+ if(mask){
+  revealDelay-=elapsed;
+  if(revealDelay<=0){mask=false;translate();return}
+ }else if(mode==='look'&&!unlimited){
+  const was=Math.ceil(clock/1000);clock=Math.max(0,clock-elapsed);
+  if(clock<=0){swap();return}
+  const sec=Math.ceil(clock/1000);
+  if(sec!==was){warn(sec);$('counter').classList.toggle('urgent',sec<=2);$('counter').textContent=t('Time · ','समय · ')+sec+'s'}
+  meter.style.transform='scaleX('+clock/5000+')'
+ }else return;
+ frame=requestAnimationFrame(tick)
 }
-document.addEventListener('visibilitychange',()=>{prev=performance.now()});
+onSleep=()=>cancelAnimationFrame(frame);
+onWake=()=>{if(mask||(mode==='look'&&!unlimited)){prev=performance.now();frame=requestAnimationFrame(tick)}};
 function swap(){
- cancelAnimationFrame(frame);if(mode!=='look')return;
+ if(paused||mode!=='look')return;
+ cancelAnimationFrame(frame);
  const n=[2,2,2,3,4][stage];changed=shuffle(layout.map((_,i)=>i)).slice(0,n);
  const before=layout.slice();changed.forEach((i,k)=>layout[i]=before[changed[(k+1)%n]]);
- mode='find';mask=true;translate();sound(370);
- setTimeout(()=>{mask=false;translate()},380)
+ mode='find';mask=true;translate();notes([700,0,.13,.08,245,'triangle'],[330,.11,.16,.09,660]);
+ revealDelay=380;prev=performance.now();frame=requestAnimationFrame(tick)
 }
 function choose(i){
- if(mode!=='find'||mask||found.includes(i))return;
- if(changed.includes(i)){
-  found.push(i);wrong=-1;sound(570+found.length*60);
-  if(found.length===changed.length){mode='clue';sound(440,true)}
+ if(paused||mode!=='find'||mask||found.includes(i))return;
+ clearParty();const correct=changed.includes(i);
+ if(correct){
+  found.push(i);wrong=-1;
+  if(found.length===changed.length)mode='clue';else sound(570+found.length*75)
  }else{
-  errors++;wrong=i;sound(140);
+  errors++;wrong=i;
   if(++misses>=3)mode='retry'
  }
  const focused=document.activeElement===desk.children[i];translate();
+ if(!correct)fail(desk.children[i],mode==='retry');
+ else if(mode==='clue'){celebrate();store('aw.desk.progress',JSON.stringify({stage:stage+1,unlimited,errors}))}
+ else pulse(desk.children[i].firstElementChild,'pulse');
  if(focused&&mode==='find')desk.children[i].focus({preventScroll:true})
 }
 function accuse(i){
- if(i!==1){wrong=i;errors++;sound(150);translate();return}
- mode='won';sound(440,true);
+ if(i!==1){wrong=i;errors++;translate();fail(desk.querySelector('.miss'));return}
+ mode='won';store('aw.desk.progress','');
  if(!unlimited)store('aw.desk.best',Math.min(999,Number(read('aw.desk.best')??999),errors));
- translate()
+ translate();celebrate(true)
 }
-function reset(){stage=0;errors=0;mode='ready';wrong=-1;translate()}
+function reset(){clearParty();cancelAnimationFrame(frame);mask=false;found=[];store('aw.desk.progress','');stage=0;errors=0;mode='ready';wrong=-1;translate()}
 function translate(){
  const n=[2,2,2,3,4][stage],best=read('aw.desk.best');
  $('level').textContent=mode==='final'||mode==='won'?t('Verdict','फ़ैसला'):t('Clue ','सुराग ')+(stage+1)+'/5';
@@ -73,10 +91,15 @@ function translate(){
  retry?t('Three misses. Study this desk again.','तीन गलतियाँ। मेज़ फिर से देखो।'):
  final?t('Who borrowed the compass? Match all five clues.','परकार किसने ली? पाँचों सुराग मिलाओ।'):
  won?t('Case closed! Meera borrowed it to draw a map.','राज़ खुल गया! मीरा ने नक्शा बनाने के लिए परकार ली थी।'):t('Clue found!','सुराग मिला!');
+ $('counter').classList.toggle('urgent',look&&!unlimited&&clock<=2000);
  meter.hidden=!look||unlimited;
  meter.style.transform='scaleX('+clock/5000+')';
  desk.replaceChildren();
- if(final||won){
+ if(won){
+  const seal=document.createElement('div');seal.className='seal';
+  seal.innerHTML=items[11][2]+'<strong>'+t('CASE <em>CLOSED</em>','राज़ <em>खुल गया!</em>')+'</strong><span>'+t('5 of 5 clues','5 में से 5 सुराग')+' · '+(errors===0?t('Perfect!','शानदार!'):t('Mistakes · ','गलतियाँ · ')+errors)+'</span>';
+  desk.append(seal)
+ }else if(final){
   const list=document.createElement('p');list.className='riddle';list.textContent=clues.map(c=>t(...c)).join(' ');desk.append(list);
   if(final)[['Kabir · Maps, morning, blue folder','कबीर · नक्शा, सुबह, नीली फ़ाइल'],['Meera · Maps, afternoon, blue folder','मीरा · नक्शा, दोपहर, नीली फ़ाइल'],['Dev · Art, afternoon, red folder','देव · कला, दोपहर, लाल फ़ाइल']].forEach((c,i)=>{
    const b=document.createElement('button');b.className='choice'+(wrong===i?' miss':'');b.textContent=t(...c);b.onclick=()=>accuse(i);desk.append(b)
@@ -94,12 +117,21 @@ function translate(){
  find?(wrong>=0?t('That stayed put. ','वह वहीं था। '):'')+found.length+' / '+n+t(' found',' मिले'):
  retry?t('Retry without losing earlier clues.','पहले मिले सुराग बने रहेंगे।'):
  final?(wrong>=0?t('Check the time and folder colour.','समय और फ़ाइल का रंग देखो।'):t('Compare their club notes.','उनके क्लब के नोट्स देखो।')):
- won?t('Five clues solved.','पाँचों सुराग हल हो गए।'):t(...clues[stage]);
+ won?t('Mystery solved!','पहेली हल हो गई!'):t(...clues[stage]);
  if(ready)controls([['practice',t('Untimed','बिना टाइमर'),()=>{unlimited=true;begin()}],['start',t('Start case','शुरू करो'),()=>{unlimited=false;begin()}]]);
  else if(look)controls([['reveal',t('Show changes','बदलाव दिखाओ'),swap]]);
  else if(retry)controls([['practice',t('Untimed','बिना टाइमर'),()=>{unlimited=true;begin()}],['again',t('Retry','फिर देखो'),begin]]);
- else if(won)controls([['again',t('New case','फिर खेलो'),reset]]);
- else if(mode==='clue')controls([['next',stage===4?t('Solve case','राज़ खोलो'):t('Next desk →','अगली मेज़ →'),()=>{if(stage===4){mode='final';translate()}else{stage++;begin()}}]]);
+ else if(won)controls([['again',t('Play again','फिर खेलो'),reset]]);
+ else if(mode==='clue')controls([['next',stage===4?t('Solve case','राज़ खोलो'):t('Next desk →','अगली मेज़ →'),()=>{if(stage===4){clearParty();mode='final';translate()}else{stage++;begin()}}]]);
  else controls([['reset',t('Restart case','दोबारा शुरू करो'),reset]])
 }
-translate()
+boot(()=>{
+ try{
+  const saved=JSON.parse(read('aw.desk.progress'));
+  if(saved&&Number.isInteger(saved.stage)&&saved.stage>=1&&saved.stage<=5){
+   stage=saved.stage-1;unlimited=!!saved.unlimited;errors=Math.max(0,parseInt(saved.errors)||0);
+   mode='clue';layout=items.map((_,i)=>i)
+  }
+ }catch{}
+ translate()
+});

@@ -34,13 +34,14 @@ const park=$('park'),cells=[];
 let level=Math.max(0,Math.min(9,parseInt(read('aw.bus.level'))||0)),map,path,limit,perfect,won,msg,drag=null;
 const done=()=>Number(read('aw.bus.done'))||0;
 function start(){
- map=maps[level];path=[map.indexOf('S')];perfect=solve(map).length-1;
+ clearParty();drag=null;map=maps[level];path=[map.indexOf('S')];perfect=solve(map).length-1;
  limit=perfect+[5,4,4,4,3,3,2,2,1,0][level];won=false;msg=null;
  store('aw.bus.level',level);translate()
 }
 const hasBook=()=>path.includes(map.indexOf('B'));
 function move(i){
- if(won)return;
+ if(won||paused)return;
+ $('status').classList.remove('oops');
  const a=path.at(-1);
  if(!map[i]||(i!==a&&!adjacent(a,i)))msg=['Move one square at a time.','एक बार में एक खाना चलो।'];
  else if(map[i]==='#')msg=['Go around the trees.','पेड़ के बगल से जाओ।'];
@@ -50,11 +51,22 @@ function move(i){
  else{
   const got=map[i]==='B'&&!hasBook();
   path.push(i);won=map[i]==='X';msg=got?['Got it! Now reach the bus.','कॉपी मिल गई! अब बस तक जाओ।']:null;
-  if(won){store('aw.bus.done',Math.max(done(),level+1));sound(440,true)}
-  else sound(got?880:330+path.length*14);
-  translate();return;
+  translate();
+  const left=limit-path.length+1;
+  if(won){
+   store('aw.bus.done',Math.max(done(),level+1));
+   celebrate(level===9);pulse(cells[i].firstElementChild,'pulse')
+  }else if(!left)fail(cells[i],true);
+  else{
+   if(got){notes([659],[988,.075,.31]);pulse($('best'),'pulse')}
+   else if(a===i)notes([440,0,.13,.08,330],[330,.08,.12,.08,247]);
+   else notes([305+path.length*7,0,.11,.08,205,'triangle']);
+   if(left<=3)warn(left)
+  }
+  return;
  }
- sound(140);translate()
+ translate();fail(cells[i]||cells[a],path.length-1>=limit)
+
 }
 for(let i=0;i<36;i++){
  const b=document.createElement('button');b.dataset.cell=i;
@@ -64,19 +76,19 @@ for(let i=0;i<36;i++){
 const line=document.createElementNS('http://www.w3.org/2000/svg','svg');
 line.setAttribute('viewBox','0 0 600 600');line.classList.add('route-line');line.setAttribute('aria-hidden','true');park.append(line);
 park.addEventListener('pointerdown',e=>{
- if(!e.isPrimary||e.button!==0||won)return;
+ if(!e.isPrimary||e.button!==0||won||paused)return;
  const i=Number(e.target.closest('button')?.dataset.cell);if(!Number.isInteger(i))return;
  drag=i;park.setPointerCapture(e.pointerId);if(i!==path.at(-1))move(i);
 });
 park.onpointermove=e=>{
- if(drag===null||!e.isPrimary||won)return;
+ if(drag===null||!e.isPrimary||won||paused)return;
  const i=Number(document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-cell]')?.dataset.cell);
  if(Number.isInteger(i)&&i!==drag){drag=i;if(i!==path.at(-1))move(i)}
 };
 park.onlostpointercapture=()=>drag=null;
-function undo(){if(!won&&path.length>1){path.pop();msg=null;sound(260);translate()}}
+function undo(){if(!won&&path.length>1){clearParty();path.pop();msg=null;sound(260);translate()}}
 document.addEventListener('keydown',e=>{
- if(e.altKey||e.metaKey||won)return;
+ if(e.altKey||e.metaKey||won||paused)return;
  const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-6,ArrowDown:6}[e.key];
  if(step){e.preventDefault();move(path.at(-1)+step)}
  if(e.key==='z')undo();
@@ -84,6 +96,7 @@ document.addEventListener('keydown',e=>{
 });
 function translate(){
  const water=map.includes('~'),wet=path.length%2===1,left=limit-path.length+1;
+ $('counter').classList.toggle('urgent',left<=3&&!won);
  $('level').textContent=t('Route ','रास्ता ')+(level+1)+'/10';
  $('counter').textContent=t('Ink left · ','स्याही · ')+left+' / '+limit;
  $('best').textContent=hasBook()?t('✓ Notebook','✓ कॉपी'):t('Find the notebook','कॉपी ढूँढो');
@@ -91,7 +104,7 @@ function translate(){
  cells.forEach((b,i)=>{
   const kind=map[i],here=i===path.at(-1),soaked=kind==='~'&&wet;
   b.className=(path.includes(i)?'route ':'')+(here?'tip ':'')+(soaked?'wet':'');
-  const [image,label]=here?[student,t('You','तुम')]:kind==='#'?[tree,t('Tree','पेड़')]:kind==='B'&&!hasBook()?[book,t('Notebook','कॉपी')]:kind==='X'?[bus,t('Bus','बस')]:kind==='~'?[spray(wet),wet?t('Water on','पानी चालू'):t('Water off','पानी बंद')]:['',t('Grass','घास')];
+  const [image,label]=here&&won?[bus,t('On the bus','बस मिल गई')]:here?[student,t('You','तुम')]:kind==='#'?[tree,t('Tree','पेड़')]:kind==='B'&&!hasBook()?[book,t('Notebook','कॉपी')]:kind==='X'?[bus,t('Bus','बस')]:kind==='~'?[spray(wet),wet?t('Water on','पानी चालू'):t('Water off','पानी बंद')]:['',t('Grass','घास')];
   b.innerHTML=image;b.setAttribute('aria-label',label+' '+(Math.floor(i/6)+1)+', '+(1+i%6));
  });
  line.innerHTML='<polyline points="'+path.map(i=>(i%6*100+50)+','+(Math.floor(i/6)*100+50)).join(' ')+'" stroke="#bc4930" stroke-dasharray="11 18" stroke-width="13" stroke-linecap="round" fill="none"/>';
@@ -100,4 +113,5 @@ function translate(){
  if(won)controls([restart,['next',level===9?t('Play again','शुरू से'):t('Next route →','आगे →'),()=>{level=(level+1)%10;start()}]]);
  else controls([...(level?[['previous','←',()=>{level--;start()}]]:[]),restart,...(water?[['wait',t('Wait','रुको'),()=>move(path.at(-1)),!left]]:[]),['undo',t('Undo','पीछे'),undo,path.length===1],...(level<9&&done()>level?[['skip','→',()=>{level++;start()}]]:[])]);
 }
-start();
+onSleep=()=>{drag=null};
+boot(start);
