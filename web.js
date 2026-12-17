@@ -14,6 +14,11 @@ window.webGame = {
 };
 
 // The homepage can specify a language without resetting scores.
+const originalSave = window.webGame.save;
+window.webGame.save = data => {
+  try { localStorage.setItem('aw.lang',JSON.parse(data).hi?'hi':'en'); } catch {}
+  return originalSave(data);
+};
 const language = new URLSearchParams(location.search).get('lang');
 if (language === 'hi' || language === 'en') {
   const loadProfile = window.webGame.load;

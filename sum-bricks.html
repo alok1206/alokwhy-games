@@ -7,7 +7,7 @@
 <link rel="icon" href="pad.svg">
 <meta name="description" content="Match two numbers, collect stars and challenge a friend. Play Sum Bricks free in English or Hindi.">
 <link rel="stylesheet" href="style.css">
-</head>
+<style>#library{display:grid;place-items:center;padding:0;text-decoration:none;color:inherit}#library svg{width:1em;height:1em}#tools:has(#backHome:not([hidden])) #library{display:none}@media(orientation:portrait){#tools:has(#backHome[hidden]){font-size:min(4.25vw,3.8dvh,36px)}}</style></head>
 <body>
 <svg class="library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
  <defs>
@@ -55,6 +55,7 @@
  </section>
  <header id="tools" hidden>
    <button id="backHome" class="orb" hidden><svg><use href="#back"/></svg></button>
+   <a id="library" class="orb" href="./index.html" aria-label="All games" title="All games"><svg><use href="#back"/></svg></a>
    <div id="records"><svg><use href="#cup"/></svg><b id="record"></b><i></i><svg><use href="#star"/></svg><b id="total"></b></div>
    <div class="spacer"></div>
    <button class="orb" id="language"></button>
