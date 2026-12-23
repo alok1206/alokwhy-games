@@ -26,7 +26,7 @@ h1{font-size:clamp(50px,6.6vw,84px);line-height:1.15;font-weight:800;letter-spac
 h1 em{font-style:normal;color:var(--purple);position:relative;display:inline-block}
 h1 em:after{content:"";position:absolute;left:1%;bottom:-.07em;right:3%;height:.105em;border-top:.074em solid #ffbe22;border-radius:60%;transform:rotate(-3deg);z-index:-1}
 .hero p{font-size:clamp(17px,1.85vw,22px);margin-top:17px;color:#494462}
-.shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(15px,2vw,24px);margin:30px 0 39px}
+.shelf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(15px,1.65vw,20px);margin:30px 0 39px}
 .card{background:white;border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 3px 6px #37296406,0 10px 25px #30226209,0 0 0 1px var(--line);transition:transform .2s}
 .cover{aspect-ratio:1.76;overflow:hidden}
 .cover img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block;transition:transform .3s}
@@ -34,8 +34,10 @@ h1 em:after{content:"";position:absolute;left:1%;bottom:-.07em;right:3%;height:.
 h2{font-size:clamp(21px,2.2vw,28px);line-height:1.15;letter-spacing:-.032em;font-weight:730}
 .title{gap:4px;flex-wrap:wrap}
 .title span{font-size:13px;font-weight:650;line-height:1.45;padding:4px 11px;border-radius:20px;color:#6532b9;background:#f0e8ff}
-.card:nth-child(2) .title span{background:#dbf6f3;color:#006453}
-.card:nth-child(3) .title span{background:#ffebe5;color:#a2371d}
+.card:first-child .title span{background:#fff1c9;color:#774800}
+.card:first-child .cover img{object-position:64% 50%}
+.card:nth-child(3) .title span{background:#dbf6f3;color:#006453}
+.card:nth-child(4) .title span{background:#ffebe5;color:#a2371d}
 .info p{font-size:clamp(16px,1.35vw,17px);margin:10px 0 22px;color:var(--muted)}
 .play{gap:10px;justify-content:center;margin-top:auto;background:var(--purple);border-radius:13px;font-weight:650;font-size:17px;color:white;min-height:48px}
 .play:before{content:"";width:13px;height:15px;background:white;clip-path:polygon(0 0,100% 50%,0 100%)}
@@ -50,7 +52,14 @@ footer svg{width:17px;margin-right:3px}
 footer strong{color:var(--ink)}
 :lang(hi) h1{font-size:clamp(38px,5.4vw,72px);letter-spacing:normal}
 :lang(hi) .info p{font-weight:550}
-@media(max-width:950px){
+@media(min-width:1070px){
+ .info{padding:clamp(13px,1.3vw,17px)}
+ h2{font-size:clamp(18px,1.76vw,22px)}
+ .title span{font-size:12px;padding:3px 8px}
+ .info p{font-size:16px}
+}
+@media(max-width:1069px){
+ .shelf{grid-template-columns:repeat(2,minmax(0,1fr))}
  body{width:93%}
  .title span{font-size:12px;padding:3px 8px}
  h2{font-size:20px}
