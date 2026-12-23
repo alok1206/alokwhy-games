@@ -3,46 +3,95 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AlokWHY Games · Free puzzle games in English and Hindi</title>
-<meta name="description" content="Play Sum Bricks, Last Bell and Desk Detective in your browser. Choose a maths challenge, draw a route or solve a memory mystery.">
-<meta name="theme-color" content="#fff5de">
+<title>Zodiac Games · Play free puzzles in English and Hindi</title>
+<meta name="author" content="Zodiac">
+<meta name="description" content="Play free browser games by Zodiac. Match numbers in Sum Bricks, catch the bus in Last Bell, or solve a memory mystery in Desk Detective.">
+<meta name="theme-color" content="#f8f8fd">
 <link rel="icon" href="pad.svg">
-<link rel="preload" href="Anton.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="arcade.css">
+<link rel="preload" href="outfit.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="library.css">
 </head>
 <body>
 <header>
-<div class="brand"><img src="pad.svg" alt=""><div>AlokWHY <span>Games</span></div></div>
-<nav><a class="yt" href="https://www.youtube.com/@AlokWHY" aria-label="AlokWHY on YouTube"><svg viewBox="0 0 32 24" aria-hidden="true"><rect y="1" width="32" height="22" rx="7" fill="#e93324"/><path d="M13 7v10l9-5z" fill="white"/></svg><span>YouTube</span></a>
-<button id="language">हिन्दी</button></nav>
+  <a class="brand" href="./"><img src="pad.svg" width="44" height="44" alt="">Zodiac</a>
+  <nav>
+    <a class="yt" href="https://www.youtube.com/@AlokWHY" aria-label="YouTube" target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 32 24" aria-hidden="true"><rect y="1" width="32" height="22" rx="7" fill="#f21c33"/><path d="M13 7v10l9-5z" fill="white"/></svg>
+      <span>YouTube</span>
+    </a>
+    <button id="language" type="button">
+      <svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2 12h20"/></svg>
+      <span lang="hi">हिन्दी</span>
+    </button>
+  </nav>
 </header>
 <main>
-<section class="hero">
-<img src="friends.jpg" alt="" fetchpriority="high">
-<svg class="swoop" viewBox="0 0 164 120" fill="none" stroke="#40162b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M150 15C137 76 65 48 87 25S130 98 14 97M37 74 10 97l34 16"/></svg>
-<div class="headline"><h1><span data-hi="अपना">Pick a</span><br><em data-hi="खेल चुनो">Game</em></h1>
-<p data-hi="मुफ़्त खेलो। लॉगिन की ज़रूरत नहीं।">Free to play. No sign-in needed.</p></div>
-</section>
-<div class="shelf" id="games"></div>
+  <section class="hero">
+    <div>
+      <h1><span data-hi="अपना गेम">Pick a</span> <em data-hi="चुनो।">game.</em></h1>
+      <p data-hi="मुफ़्त खेलो। लॉगिन की ज़रूरत नहीं।">Free to play. No login required.</p>
+    </div>
+    <img src="handheld.svg" alt="" fetchpriority="high">
+  </section>
+  <div class="shelf">
+    <a class="card" href="sum-bricks.html">
+      <div class="cover"><img src="cover.jpg" alt=""></div>
+      <div class="info">
+        <div class="title"><h2>Sum Bricks</h2><span data-hi="गणित">Math</span></div>
+        <p data-hi="अंकों की जोड़ियाँ बनाओ, तारे बटोरो और घड़ी को हराओ।">Match numbers to hit the target. Collect stars or race the clock.</p>
+        <span class="play" data-hi="अभी खेलो">Play now</span>
+      </div>
+    </a>
+    <a class="card" href="last-bell.html">
+      <div class="cover"><img src="bus.svg" alt=""></div>
+      <div class="info">
+        <div class="title"><h2>Last Bell</h2><span data-hi="तर्क">Logic</span></div>
+        <p data-hi="लाल कॉपी उठाओ और स्याही ख़त्म होने से पहले बस तक रास्ता बनाओ।">Grab your notebook and draw a path to the bus before you run out of ink.</p>
+        <span class="play" data-hi="अभी खेलो">Play now</span>
+      </div>
+    </a>
+    <a class="card" href="desk-detective.html">
+      <div class="cover"><img src="lens.svg" alt=""></div>
+      <div class="info">
+        <div class="title"><h2>Desk Detective</h2><span data-hi="याददाश्त">Memory</span></div>
+        <p data-hi="मेज़ की चीज़ें याद रखो, बदलाव ढूँढो और गायब परकार का राज़ खोलो।">Memorize the desk, spot what changed and solve the missing compass case.</p>
+        <span class="play" data-hi="अभी खेलो">Play now</span>
+      </div>
+    </a>
+  </div>
 </main>
-<footer><strong>© AlokWHY Games</strong><span data-hi="नए गेम यहीं मिलेंगे। तुम्हारी प्रगति इसी ब्राउज़र में सेव होती है।">New games land here. Your progress saves in this browser.</span></footer>
+<footer>
+  <div><span data-hi="डेवलपर">Developed by</span> <strong>Zodiac</strong></div>
+  <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h12l5 5v13H3V3Z"/><path d="M8 3v6h8V3M7 21v-8h10v8"/></svg><span data-hi="प्रगति इसी ब्राउज़र में सेव होती है।">Progress saved in this browser</span></div>
+</footer>
 <script>
-// Each entry supplies the page, cover, title and two short descriptions.
-const catalog=[
- ['sum-bricks','cover.jpg','Sum Bricks','Match numbers, collect stars and beat the clock.','अंक मिलाओ, तारे पाओ और समय को हराओ।'],
- ['last-bell','bus.svg','Last Bell','Grab your notebook and draw a path to the bus.','कॉपी उठाओ और बस तक रास्ता बनाओ।'],
- ['desk-detective','lens.svg','Desk Detective','Spot what changed and solve the missing compass case.','बदलाव ढूँढो और गायब परकार का राज़ खोलो।']
-];
-let hi=false;
-try{hi=(localStorage.getItem('aw.lang')??(JSON.parse(localStorage.getItem('SumBricks.profile'))?.hi?'hi':'en'))==='hi'}catch{}
-const lang=document.getElementById('language');
-function render(){
- document.documentElement.lang=hi?'hi':'en';lang.textContent=hi?'English':'हिन्दी';
- document.querySelectorAll('[data-hi]').forEach(el=>{el.dataset.en??=el.textContent;el.textContent=hi?el.dataset.hi:el.dataset.en});
- document.getElementById('games').innerHTML=catalog.map(([slug,img,name,en,hn])=>
- '<a class="card" href="'+slug+'.html?lang='+(hi?'hi':'en')+'"><div class="cover"><img src="'+img+'" alt=""></div><div class="copy"><h2>'+name+'</h2><p>'+(hi?hn:en)+'</p><span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4Q3 0 7 2L21 10Q24 12 21 14L7 22Q3 24 3 20Z"/></svg>'+(hi?'अभी खेलो':'Play now')+'</span></div></a>').join('');
+const language=document.getElementById('language');
+function render(lang){
+  document.documentElement.lang=lang;
+  const label=language.querySelector('span');
+  label.lang=lang==='hi'?'en':'hi';
+  label.textContent=lang==='hi'?'English':'हिन्दी';
+  document.querySelectorAll('[data-hi]').forEach(el=>{
+    el.dataset.en??=el.textContent;
+    el.textContent=el.dataset[lang];
+  });
+  document.querySelectorAll('.card').forEach(card=>card.search='?lang='+lang);
 }
-lang.onclick=()=>{hi=!hi;try{localStorage.setItem('aw.lang',hi?'hi':'en')}catch{}render()};
-render();
+function restore(){
+  let lang='en';
+  try{
+    const preference=localStorage.getItem('aw.lang');
+    if(preference==='hi'||(!preference&&JSON.parse(localStorage.getItem('SumBricks.profile'))?.hi))lang='hi';
+  }catch{}
+  render(lang);
+}
+language.onclick=()=>{
+  const lang=document.documentElement.lang==='hi'?'en':'hi';
+  try{localStorage.setItem('aw.lang',lang)}catch{}
+  render(lang);
+};
+restore();
+window.addEventListener('pageshow',e=>{if(e.persisted)restore()});
 </script>
-</body></html>
+</body>
+</html>
