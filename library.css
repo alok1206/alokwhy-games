@@ -100,3 +100,16 @@ footer strong{color:var(--ink)}
  footer{flex-direction:column;gap:7px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.card:first-child .cover img{object-position:46% 50%}
+.card:nth-child(2) .title span{background:#ddf8f2;color:#00634a}
+@media(min-width:1070px){
+ .shelf{grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+ .info{padding:14px}
+ .title{align-items:start;flex-direction:column;gap:7px}
+}
+@media(min-width:786px) and (max-width:1069px){
+ .shelf{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .card{grid-column:span 2}
+ .card:nth-child(n+4){grid-column:span 3}
+}
